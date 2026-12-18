@@ -1,0 +1,23 @@
+# Python & Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+backend/.env
+backend/media/tickets/
+backend/staticfiles/
+.venv/
+venv/
+
+# Node & Frontend
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+mobile/node_modules/
+mobile/.expo/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vercel/

@@ -291,7 +291,8 @@ class Command(BaseCommand):
                     booking=booking,
                     ticket_number='TCK-SAMPLE-8899',
                     qr_code_data='https://cineverse.cinema/verify?ticket=TCK-SAMPLE-8899&hash=abcdef1234567890',
-                    verification_hash='abcdef1234567890'
+                    verification_hash='abcdef1234567890',
+                    pdf_file_path='/api/tickets/TCK-SAMPLE-8899/pdf/'
                 )
 
         # 7. Reviews

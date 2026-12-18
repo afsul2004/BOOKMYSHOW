@@ -255,9 +255,9 @@ export default function UserBookingsPage() {
 
                 {/* Actions */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  {isConfirmed && b.ticket?.pdf_file_path && (
+                  {isConfirmed && (b.ticket?.pdf_file_path || b.ticket?.ticket_number) && (
                     <a
-                      href={`${api.getBaseUrl()}${b.ticket.pdf_file_path}`}
+                      href={`${api.getBaseUrl()}${b.ticket.pdf_file_path || `/api/tickets/${b.ticket.ticket_number}/pdf/`}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       download

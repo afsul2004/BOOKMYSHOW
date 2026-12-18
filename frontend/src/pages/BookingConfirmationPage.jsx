@@ -257,9 +257,9 @@ export default function BookingConfirmationPage() {
         justifyContent: 'center',
         gap: '1rem'
       }}>
-        {booking?.ticket?.pdf_file_path && (
+        {(booking?.ticket?.pdf_file_path || booking?.ticket?.ticket_number) && (
           <a
-            href={`${api.getBaseUrl()}${booking.ticket.pdf_file_path}`}
+            href={`${api.getBaseUrl()}${booking.ticket.pdf_file_path || `/api/tickets/${booking.ticket.ticket_number}/pdf/`}`}
             target="_blank"
             rel="noopener noreferrer"
             download

@@ -110,6 +110,8 @@ else:
     DB_PORT = os.environ.get('DB_PORT', '3306')
 
     def is_mysql_available(host, port):
+        if IS_VERCEL and host in ('127.0.0.1', 'localhost'):
+            return False
         import socket
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -138,17 +140,15 @@ else:
                     }
                 }
             }
-            print(f"[Database] Connected to MySQL database '{DB_NAME}' at {DB_HOST}:{DB_PORT}")
-        except Exception as e:
-            print(f"[Database] MySQL connection error ({e}). Using SQLite fallback.")
+        except Exception:
+            sqlite_path = Path('/tmp/theatre_booking.sqlite3') if IS_VERCEL else (BASE_DIR / 'theatre_booking.sqlite3')
             DATABASES = {
                 'default': {
                     'ENGINE': 'django.db.backends.sqlite3',
-                    'NAME': BASE_DIR / 'theatre_booking.sqlite3',
+                    'NAME': sqlite_path,
                 }
             }
     else:
-        print("[Database] MySQL server is not currently reachable or DB_ENGINE=sqlite. Using SQLite database.")
         sqlite_path = Path('/tmp/theatre_booking.sqlite3') if IS_VERCEL else (BASE_DIR / 'theatre_booking.sqlite3')
         DATABASES = {
             'default': {

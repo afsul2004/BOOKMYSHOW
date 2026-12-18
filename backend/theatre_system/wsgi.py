@@ -28,11 +28,19 @@ def _ensure_vercel_database_ready():
         if not has_remote_db and os.environ.get('VERCEL') == '1':
             tmp_db = Path('/tmp/theatre_booking.sqlite3')
             bundled_db = Path(__file__).resolve().parent.parent / 'theatre_booking.sqlite3'
-            if not tmp_db.exists() and bundled_db.exists():
-                try:
-                    shutil.copy2(bundled_db, tmp_db)
-                except Exception as exc:
-                    print(f"[wsgi] Could not initialize /tmp SQLite fallback: {exc}")
+            if not tmp_db.exists():
+                if bundled_db.exists():
+                    try:
+                        shutil.copy2(bundled_db, tmp_db)
+                    except Exception as exc:
+                        print(f"[wsgi] Could not copy /tmp SQLite fallback: {exc}")
+                else:
+                    try:
+                        from django.core.management import call_command
+                        call_command('migrate', interactive=False, verbosity=0)
+                        call_command('seed_data')
+                    except Exception as exc:
+                        print(f"[wsgi] Could not migrate/seed /tmp SQLite fallback: {exc}")
             _db_initialized = True
             return
 

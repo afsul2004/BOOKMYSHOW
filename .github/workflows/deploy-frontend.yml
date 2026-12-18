@@ -46,7 +46,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_BASE_PATH: ${{ steps.pages-base.outputs.base_path }}
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://bookmyshow-backend.vercel.app/api' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://bookmyshow-backend-steel.vercel.app/api' }}
         run: npm run build
 
       - name: Enable SPA fallback on GitHub Pages

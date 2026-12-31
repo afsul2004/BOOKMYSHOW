@@ -44,10 +44,78 @@ class Command(BaseCommand):
             customer_user.save()
             self.stdout.write(self.style.SUCCESS("Created customer user: customer / customer123"))
 
-        # 2. Movies
-        Movie.objects.filter(language__in=['English', 'French', 'Hindi']).delete()
-
+        # 2. Movies (including Nov–Dec 2026 blockbusters with verified trailers)
         movies_data = [
+            {
+                'title': 'Avengers: Doomsday',
+                'description': 'Earth’s Mightiest Heroes and allies across colliding realities unite to confront Victor von Doom in a multiverse-shattering showdown.',
+                'genre': 'Action / Sci-Fi',
+                'language': 'English',
+                'duration': 150,
+                'release_date': date(2026, 12, 18),
+                'poster_url': 'https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg',
+                'banner_url': 'https://upload.wikimedia.org/wikipedia/en/e/ee/Avengers_Doomsday_poster.jpg',
+                'trailer_url': 'https://www.youtube.com/watch?v=irVNGjRFZGk',
+                'rating': 4.8,
+                'total_votes': 2450,
+                'status': 'now_showing',
+            },
+            {
+                'title': 'Dune: Part Three',
+                'description': 'Paul Atreides faces the monumental consequences of his galactic empire as new prophecies and desert rebellions threaten Arrakis.',
+                'genre': 'Sci-Fi / Adventure',
+                'language': 'English',
+                'duration': 162,
+                'release_date': date(2026, 12, 18),
+                'poster_url': 'https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg',
+                'banner_url': 'https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg',
+                'trailer_url': 'https://www.youtube.com/watch?v=NdvqHc56lE0',
+                'rating': 4.7,
+                'total_votes': 1890,
+                'status': 'now_showing',
+            },
+            {
+                'title': 'The Hunger Games: Sunrise on the Reaping',
+                'description': 'Set 24 years before Katniss Everdeen’s story, Haymitch Abernathy enters the deadly 50th Hunger Games Quarter Quell where twice as many tributes fight to survive.',
+                'genre': 'Action / Drama',
+                'language': 'English',
+                'duration': 145,
+                'release_date': date(2026, 11, 20),
+                'poster_url': 'https://upload.wikimedia.org/wikipedia/en/d/da/The_Hunger_Games_-_Sunrise_on_the_Reaping_poster.jpg',
+                'banner_url': 'https://upload.wikimedia.org/wikipedia/en/d/da/The_Hunger_Games_-_Sunrise_on_the_Reaping_poster.jpg',
+                'trailer_url': 'https://www.youtube.com/watch?v=fS35YSjopjE',
+                'rating': 4.5,
+                'total_votes': 1420,
+                'status': 'now_showing',
+            },
+            {
+                'title': 'Ramayana',
+                'description': 'An epic mythological spectacle chronicling Rama’s righteous quest across kingdoms and oceans to rescue Sita and confront the mighty Ravana.',
+                'genre': 'Fantasy / Action',
+                'language': 'Hindi',
+                'duration': 175,
+                'release_date': date(2026, 11, 8),
+                'poster_url': 'https://upload.wikimedia.org/wikipedia/en/4/48/Ramayana_Part_1_%28poster%29.jpg',
+                'banner_url': 'https://upload.wikimedia.org/wikipedia/en/4/48/Ramayana_Part_1_%28poster%29.jpg',
+                'trailer_url': 'https://www.youtube.com/watch?v=1zip1rNaNYs',
+                'rating': 4.9,
+                'total_votes': 3120,
+                'status': 'now_showing',
+            },
+            {
+                'title': 'Mookuthi Amman 2',
+                'description': 'The divine guardian returns in a grand supernatural action-comedy spectacle to protect faith and restore balance against dark forces.',
+                'genre': 'Fantasy / Action',
+                'language': 'Tamil',
+                'duration': 142,
+                'release_date': date(2026, 11, 14),
+                'poster_url': 'https://upload.wikimedia.org/wikipedia/en/e/ef/Mookuthi_Amman_2_poster.jpg',
+                'banner_url': 'https://upload.wikimedia.org/wikipedia/en/e/ef/Mookuthi_Amman_2_poster.jpg',
+                'trailer_url': 'https://www.youtube.com/watch?v=tbnwnLatH1g',
+                'rating': 4.4,
+                'total_votes': 1180,
+                'status': 'now_showing',
+            },
             {
                 'title': 'Good Bad Ugly',
                 'description': 'A former gangster returns to a dangerous underworld when family trouble forces him to confront old rivals and unfinished business.',
@@ -210,46 +278,36 @@ class Command(BaseCommand):
                         ))
                 Seat.objects.bulk_create(seats_to_create)
 
-        # 5. Shows
+        # 5. Shows (schedule across next 7 days for all now-showing movies)
         today = date.today()
-        tomorrow = today + timedelta(days=1)
-        day_after = today + timedelta(days=2)
-
-        shows_schedule = [
-            # Today
-            {'movie': movie_objs['Good Bad Ugly'], 'screen': screen_objs[0], 'date': today, 'time': time(10, 30), 'end': time(13, 0), 'p_s': 180, 'p_g': 280, 'p_p': 450},
-            {'movie': movie_objs['Good Bad Ugly'], 'screen': screen_objs[0], 'date': today, 'time': time(14, 45), 'end': time(17, 15), 'p_s': 200, 'p_g': 300, 'p_p': 480},
-            {'movie': movie_objs['Good Bad Ugly'], 'screen': screen_objs[0], 'date': today, 'time': time(19, 30), 'end': time(22, 0), 'p_s': 220, 'p_g': 340, 'p_p': 520},
-            {'movie': movie_objs['Vidaamuyarchi'], 'screen': screen_objs[1], 'date': today, 'time': time(11, 0), 'end': time(13, 30), 'p_s': 150, 'p_g': 240, 'p_p': 380},
-            {'movie': movie_objs['Vidaamuyarchi'], 'screen': screen_objs[1], 'date': today, 'time': time(16, 0), 'end': time(18, 30), 'p_s': 160, 'p_g': 260, 'p_p': 400},
-            {'movie': movie_objs['Dragon'], 'screen': screen_objs[2], 'date': today, 'time': time(13, 15), 'end': time(16, 0), 'p_s': 220, 'p_g': 320, 'p_p': 500},
-            {'movie': movie_objs['Dragon'], 'screen': screen_objs[2], 'date': today, 'time': time(18, 0), 'end': time(20, 45), 'p_s': 250, 'p_g': 360, 'p_p': 550},
-            # Tomorrow
-            {'movie': movie_objs['Good Bad Ugly'], 'screen': screen_objs[0], 'date': tomorrow, 'time': time(14, 0), 'end': time(16, 30), 'p_s': 200, 'p_g': 300, 'p_p': 480},
-            {'movie': movie_objs['Good Bad Ugly'], 'screen': screen_objs[0], 'date': tomorrow, 'time': time(19, 0), 'end': time(21, 30), 'p_s': 220, 'p_g': 340, 'p_p': 520},
-            {'movie': movie_objs['Dragon'], 'screen': screen_objs[0], 'date': tomorrow, 'time': time(10, 0), 'end': time(12, 45), 'p_s': 200, 'p_g': 300, 'p_p': 480},
-            {'movie': movie_objs['Retro'], 'screen': screen_objs[1], 'date': tomorrow, 'time': time(15, 30), 'end': time(18, 20), 'p_s': 140, 'p_g': 220, 'p_p': 360},
-            {'movie': movie_objs['Retro'], 'screen': screen_objs[1], 'date': tomorrow, 'time': time(20, 0), 'end': time(22, 50), 'p_s': 160, 'p_g': 250, 'p_p': 390},
-            # Day after
-            {'movie': movie_objs['Vidaamuyarchi'], 'screen': screen_objs[2], 'date': day_after, 'time': time(14, 0), 'end': time(16, 30), 'p_s': 180, 'p_g': 280, 'p_p': 420},
+        now_showing_list = [m for m in movie_objs.values() if m.status == 'now_showing']
+        time_slots = [
+            (time(10, 30), time(13, 0), 180, 280, 450),
+            (time(14, 15), time(16, 45), 200, 300, 480),
+            (time(18, 0), time(20, 30), 220, 340, 520),
+            (time(21, 30), time(23, 55), 240, 360, 550),
         ]
 
         created_shows = []
-        for s in shows_schedule:
-            show, _ = Show.objects.update_or_create(
-                movie=s['movie'],
-                screen=s['screen'],
-                show_date=s['date'],
-                start_time=s['time'],
-                defaults={
-                    'end_time': s['end'],
-                    'price_silver': s['p_s'],
-                    'price_gold': s['p_g'],
-                    'price_premium': s['p_p'],
-                    'status': 'scheduled'
-                }
-            )
-            created_shows.append(show)
+        for day_offset in range(7):
+            show_day = today + timedelta(days=day_offset)
+            for s_idx, screen in enumerate(screen_objs):
+                for t_idx, (st, et, p_s, p_g, p_p) in enumerate(time_slots):
+                    movie_obj = now_showing_list[(s_idx + t_idx + day_offset) % len(now_showing_list)]
+                    show, _ = Show.objects.update_or_create(
+                        screen=screen,
+                        show_date=show_day,
+                        start_time=st,
+                        defaults={
+                            'movie': movie_obj,
+                            'end_time': et,
+                            'price_silver': p_s,
+                            'price_gold': p_g,
+                            'price_premium': p_p,
+                            'status': 'scheduled'
+                        }
+                    )
+                    created_shows.append(show)
 
         # 6. Sample confirmed booking with seats for customer
         first_show = created_shows[0]

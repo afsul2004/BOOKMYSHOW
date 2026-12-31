@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Film, Lock, User, AlertCircle, Shield, Sparkles } from 'lucide-react';
+import { Film, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -26,11 +26,6 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickFill = (u, p) => {
-    setUsername(u);
-    setPassword(p);
   };
 
   return (
@@ -73,61 +68,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Demo Fast Login Buttons */}
-        <div style={{
-          backgroundColor: '#162032',
-          border: '1px dashed #2E3E5B',
-          borderRadius: '12px',
-          padding: '1rem',
-          marginBottom: '1.75rem'
-        }}>
-          <div style={{ fontSize: '0.75rem', color: '#9CA3AF', textTransform: 'none', marginBottom: '0.6rem', fontWeight: 700 }}>
-            Use demo account
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-            <button
-              type="button"
-              onClick={() => handleQuickFill('customer', 'customer123')}
-              style={{
-                backgroundColor: '#1F293D',
-                border: '1px solid #334366',
-                borderRadius: '8px',
-                padding: '0.5rem',
-                color: '#CBD5E1',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '4px'
-              }}
-            >
-              <User size={13} color="#10B981" /> Customer
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickFill('admin', 'admin123')}
-              style={{
-                backgroundColor: '#1F293D',
-                border: '1px solid #334366',
-                borderRadius: '8px',
-                padding: '0.5rem',
-                color: '#FCD34D',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '4px'
-              }}
-            >
-              <Shield size={13} color="#F59E0B" /> Admin
-            </button>
-          </div>
-        </div>
-
         {errorMessage && (
           <div style={{
             backgroundColor: 'rgba(239, 68, 68, 0.15)',
@@ -157,7 +97,7 @@ export default function LoginPage() {
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. customer or admin"
+              placeholder="Enter your username or email"
               style={{
                 width: '100%',
                 backgroundColor: '#162032',

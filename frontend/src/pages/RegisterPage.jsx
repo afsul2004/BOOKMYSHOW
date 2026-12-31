@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Film, User, Mail, Lock, Phone, AlertCircle, Shield } from 'lucide-react';
+import { Film, AlertCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -13,7 +13,6 @@ export default function RegisterPage() {
     first_name: '',
     last_name: '',
     phone: '',
-    role: 'customer',
     password: '',
     confirm_password: '',
   });
@@ -134,7 +133,7 @@ export default function RegisterPage() {
               </label>
               <input
                 type="text"
-                name="deen"
+                name="last_name"
                 value={formData.last_name}
                 onChange={handleChange}
                 placeholder="Doe"
@@ -200,54 +199,27 @@ export default function RegisterPage() {
             />
           </div>
 
-          <div className="two-col-inputs" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', color: '#9CA3AF', marginBottom: '0.35rem' }}>
-                Phone Number
-              </label>
-              <input
-                type="text"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="+91 12345 78901"
-                style={{
-                  width: '100%',
-                  backgroundColor: '#162032',
-                  border: '1px solid #243049',
-                  borderRadius: '8px',
-                  padding: '0.7rem',
-                  color: '#FFFFFF',
-                  fontSize: '0.9rem',
-                  outline: 'none'
-                }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', color: '#9CA3AF', marginBottom: '0.35rem' }}>
-                Account Role
-              </label>
-              <select
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                style={{
-                  width: '100%',
-                  backgroundColor: '#162032',
-                  border: '1px solid #243049',
-                  borderRadius: '8px',
-                  padding: '0.7rem',
-                  color: '#FFFFFF',
-                  fontSize: '0.9rem',
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                <option value="customer">Customer / Guest</option>
-                <option value="admin">Cinema Administrator</option>
-              </select>
-            </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '0.82rem', color: '#9CA3AF', marginBottom: '0.35rem' }}>
+              Phone Number
+            </label>
+            <input
+              type="text"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="+91 12345 78901"
+              style={{
+                width: '100%',
+                backgroundColor: '#162032',
+                border: '1px solid #243049',
+                borderRadius: '8px',
+                padding: '0.7rem',
+                color: '#FFFFFF',
+                fontSize: '0.9rem',
+                outline: 'none'
+              }}
+            />
           </div>
 
           <div className="two-col-inputs" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>

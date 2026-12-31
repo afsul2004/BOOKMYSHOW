@@ -349,6 +349,7 @@ export default function HomePage() {
               <option value="Sci-Fi">Sci-Fi</option>
               <option value="Adventure">Adventure</option>
               <option value="Fantasy">Fantasy</option>
+              <option value="Animation">Animation</option>
               <option value="Thriller">Thriller</option>
               <option value="Drama">Drama</option>
               <option value="Comedy">Comedy</option>
@@ -373,6 +374,7 @@ export default function HomePage() {
               <option value="English">English</option>
               <option value="Hindi">Hindi</option>
               <option value="Tamil">Tamil</option>
+              <option value="Japanese">Japanese</option>
             </select>
 
             {/* Reset Filters */}

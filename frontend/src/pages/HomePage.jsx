@@ -1,15 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import MovieCard from '../components/MovieCard';
 import TrailerModal from '../components/TrailerModal';
-import { Search, Filter, Sparkles, Film, Star, ShieldCheck, Award } from 'lucide-react';
+import { Sparkles, Film, Star, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 
 export default function HomePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedMovieForTrailer, setSelectedMovieForTrailer] = useState(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const touchStartX = useRef(null);
 
   // Filters state
   const [activeTab, setActiveTab] = useState(searchParams.get('status') || 'now_showing');
@@ -31,6 +34,7 @@ export default function HomePage() {
         search: searchQuery
       });
       setMovies(data);
+      setCurrentSlide(0);
     } catch (err) {
       console.error("Failed to load movies:", err);
     } finally {
@@ -38,137 +42,239 @@ export default function HomePage() {
     }
   };
 
-  // Hero feature movie (first now-showing movie)
-  const heroMovie = movies.find(m => m.banner_url || m.poster_url) || movies[0];
+  const heroSlides = movies.filter((m) => m.banner_url || m.poster_url);
+  const slideCount = heroSlides.length;
+  const activeSlideIndex = slideCount > 0 ? currentSlide % slideCount : 0;
+  const heroMovie = heroSlides[activeSlideIndex] || movies[0];
+
+  // Auto-advance slideshow every 4.5 seconds
+  useEffect(() => {
+    if (slideCount <= 1 || isPaused || selectedMovieForTrailer) return undefined;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slideCount);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slideCount, isPaused, selectedMovieForTrailer]);
+
+  const goToPrevSlide = () => {
+    if (slideCount <= 1) return;
+    setCurrentSlide((prev) => (prev - 1 + slideCount) % slideCount);
+  };
+
+  const goToNextSlide = () => {
+    if (slideCount <= 1) return;
+    setCurrentSlide((prev) => (prev + 1) % slideCount);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const diff = touchStartX.current - endX;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) goToNextSlide();
+      else goToPrevSlide();
+    }
+    touchStartX.current = null;
+  };
 
   return (
     <div>
-      {/* Hero Banner Section */}
+      {/* Hero Movie Poster Slideshow */}
       {heroMovie && (
-        <section className="hero-banner" style={{
-          position: 'relative',
-          height: '520px',
-          width: '100%',
-          backgroundImage: `url(${heroMovie.banner_url || heroMovie.poster_url})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          display: 'flex',
-          alignItems: 'flex-end',
-          paddingBottom: '4rem',
-        }}>
+        <section
+          className="hero-banner hero-slideshow"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {/* Layered Backdrop Slides for Smooth Crossfade */}
+          {heroSlides.map((slide, idx) => (
+            <div
+              key={slide.id}
+              className={`hero-slide-bg ${idx === activeSlideIndex ? 'active' : ''}`}
+              style={{
+                backgroundImage: `url(${slide.banner_url || slide.poster_url})`,
+              }}
+            />
+          ))}
+
           {/* Gradients */}
           <div style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(to top, #0B0F17 10%, rgba(11, 15, 23, 0.7) 60%, rgba(11, 15, 23, 0.4) 100%)'
+            zIndex: 1,
+            background: 'linear-gradient(to top, #0B0F17 8%, rgba(11, 15, 23, 0.78) 58%, rgba(11, 15, 23, 0.45) 100%)'
           }} />
           <div style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(to right, #0B0F17 25%, transparent 75%)'
+            zIndex: 1,
+            background: 'linear-gradient(to right, #0B0F17 20%, rgba(11, 15, 23, 0.4) 70%, rgba(11, 15, 23, 0.75) 100%)'
           }} />
 
-          <div className="container" style={{ position: 'relative', zIndex: 10, maxWidth: '850px', marginLeft: 'auto', marginRight: 'auto' }}>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: 'rgba(245, 158, 11, 0.2)',
-              border: '1px solid #F59E0B',
-              borderRadius: '20px',
-              padding: '4px 12px',
-              color: '#F59E0B',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              marginBottom: '1rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em'
-            }}>
-              <Sparkles size={14} /> Featured today
-            </div>
-
-            <h1 className="hero-title" style={{
-              fontSize: '3rem',
-              fontWeight: 800,
-              lineHeight: 1.15,
-              color: '#FFFFFF',
-              marginBottom: '0.8rem',
-              textShadow: '0 4px 20px rgba(0, 0, 0, 0.8)'
-            }}>
-              {heroMovie.title}
-            </h1>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: '#CBD5E1', fontSize: '0.92rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#F59E0B', fontWeight: 700 }}>
-                <Star size={16} fill="#F59E0B" /> {Number(heroMovie.rating).toFixed(1)} / 5.0
-              </span>
-              <span>•</span>
-              <span>{heroMovie.genre}</span>
-              <span>•</span>
-              <span>{heroMovie.duration} Mins</span>
-              <span>•</span>
-              <span style={{ backgroundColor: '#1E293B', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
-                {heroMovie.language}
-              </span>
-            </div>
-
-            <p style={{
-              color: '#94A3B8',
-              fontSize: '1rem',
-              lineHeight: '1.6',
-              marginBottom: '2rem',
-              maxWidth: '650px',
-              display: '-webkit-box',
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden'
-            }}>
-              {heroMovie.description}
-            </p>
-
-            <div className="action-buttons-stack" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-              <Link
-                to={`/movie/${heroMovie.id}`}
-                style={{
-                  backgroundColor: '#F59E0B',
-                  color: '#0B0F17',
-                  padding: '0.85rem 2rem',
-                  borderRadius: '10px',
-                  fontWeight: 800,
-                  fontSize: '0.95rem',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  boxShadow: '0 0 25px rgba(245, 158, 11, 0.5)',
-                  transition: 'transform 0.15s ease'
-                }}
+          {/* Left / Right Slideshow Arrows */}
+          {slideCount > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous movie slide"
+                onClick={goToPrevSlide}
+                className="hero-nav-btn hero-nav-prev"
               >
-                Book Tickets Now
-              </Link>
+                <ChevronLeft size={22} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next movie slide"
+                onClick={goToNextSlide}
+                className="hero-nav-btn hero-nav-next"
+              >
+                <ChevronRight size={22} />
+              </button>
+            </>
+          )}
 
-              {heroMovie.trailer_url && (
-                <button
-                  onClick={() => setSelectedMovieForTrailer(heroMovie)}
+          <div className="container hero-slideshow-content">
+            <div className="hero-text-col">
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                border: '1px solid #F59E0B',
+                borderRadius: '20px',
+                padding: '4px 12px',
+                color: '#F59E0B',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                marginBottom: '1rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em'
+              }}>
+                <Sparkles size={14} />
+                {activeTab === 'upcoming' ? 'Coming Soon' : 'Featured Now'}
+                {slideCount > 1 && ` • ${activeSlideIndex + 1} / ${slideCount}`}
+              </div>
+
+              <h1 className="hero-title" style={{
+                fontSize: '3rem',
+                fontWeight: 800,
+                lineHeight: 1.15,
+                color: '#FFFFFF',
+                marginBottom: '0.8rem',
+                textShadow: '0 4px 20px rgba(0, 0, 0, 0.8)'
+              }}>
+                {heroMovie.title}
+              </h1>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: '#CBD5E1', fontSize: '0.92rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#F59E0B', fontWeight: 700 }}>
+                  <Star size={16} fill="#F59E0B" /> {Number(heroMovie.rating).toFixed(1)} / 5.0
+                </span>
+                <span>•</span>
+                <span>{heroMovie.genre}</span>
+                <span>•</span>
+                <span>{heroMovie.duration} Mins</span>
+                <span>•</span>
+                <span style={{ backgroundColor: '#1E293B', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
+                  {heroMovie.language}
+                </span>
+              </div>
+
+              <p style={{
+                color: '#94A3B8',
+                fontSize: '1rem',
+                lineHeight: '1.6',
+                marginBottom: '2rem',
+                maxWidth: '650px',
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden'
+              }}>
+                {heroMovie.description}
+              </p>
+
+              <div className="action-buttons-stack" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                <Link
+                  to={`/movie/${heroMovie.id}`}
                   style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                    backdropFilter: 'blur(8px)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    color: '#FFFFFF',
-                    padding: '0.85rem 1.75rem',
+                    backgroundColor: '#F59E0B',
+                    color: '#0B0F17',
+                    padding: '0.85rem 2rem',
                     borderRadius: '10px',
-                    fontWeight: 600,
+                    fontWeight: 800,
                     fontSize: '0.95rem',
-                    cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.5rem',
+                    boxShadow: '0 0 25px rgba(245, 158, 11, 0.5)',
+                    transition: 'transform 0.15s ease'
                   }}
                 >
-                  Watch Official Trailer
-                </button>
-              )}
+                  Book Tickets Now
+                </Link>
+
+                {heroMovie.trailer_url && (
+                  <button
+                    onClick={() => setSelectedMovieForTrailer(heroMovie)}
+                    style={{
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      backdropFilter: 'blur(8px)',
+                      border: '1px solid rgba(255, 255, 255, 0.2)',
+                      color: '#FFFFFF',
+                      padding: '0.85rem 1.75rem',
+                      borderRadius: '10px',
+                      fontWeight: 600,
+                      fontSize: '0.95rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                    }}
+                  >
+                    <Play size={16} fill="#F59E0B" color="#F59E0B" />
+                    Watch Official Trailer
+                  </button>
+                )}
+              </div>
             </div>
+
+            {/* Featured Poster Frame on Desktop */}
+            <Link to={`/movie/${heroMovie.id}`} className="hero-poster-frame" aria-label={heroMovie.title}>
+              <img
+                src={heroMovie.poster_url || heroMovie.banner_url}
+                alt={heroMovie.title}
+                onError={(e) => {
+                  e.target.src = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80';
+                }}
+              />
+            </Link>
           </div>
+
+          {/* Slide Dots */}
+          {slideCount > 1 && (
+            <div className="hero-dots" role="tablist" aria-label="Movie slides">
+              {heroSlides.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeSlideIndex}
+                  aria-label={`Show ${slide.title}`}
+                  title={slide.title}
+                  onClick={() => setCurrentSlide(idx)}
+                  className={`hero-dot ${idx === activeSlideIndex ? 'active' : ''}`}
+                />
+              ))}
+            </div>
+          )}
         </section>
       )}
 
